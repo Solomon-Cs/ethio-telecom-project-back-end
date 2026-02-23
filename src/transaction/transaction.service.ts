@@ -2,49 +2,82 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/create.transaction.dto';
 import { UpdateTransactionDto } from './dto/update.transaction.dto';
+import { QueryTransactionDto } from './dto/query.transaction.dto';
 
 @Injectable()
 export class TransactionService {
-    constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
-    async create(dto: CreateTransactionDto) {
-        return this.prisma.transaction.create({
-            data: dto,
-        });
+  async create(dto: CreateTransactionDto) {
+    return this.prisma.transaction.create({
+      data: dto,
+    });
+  }
+
+  async findAll(query: QueryTransactionDto) {
+    const { page = 1, limit = 10, startDate, endDate } = query;
+
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    if (startDate || endDate) {
+      where.date = {};
+      if (startDate) {
+        where.date.gte = new Date(startDate);
+      }
+      if (endDate) {
+        where.date.lte = new Date(endDate);
+      }
     }
 
-    async findAll() {
-        return this.prisma.transaction.findMany({
-            orderBy: { createdAt: 'desc' },
-        });
+    const [data, total] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.transaction.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async findOne(id: string) {
+    const transaction = await this.prisma.transaction.findUnique({
+      where: { id },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Transaction not found');
     }
 
-    async findOne(id: string) {
-        const transaction = await this.prisma.transaction.findUnique({
-            where: { id },
-        });
+    return transaction;
+  }
 
-        if (!transaction) {
-            throw new NotFoundException('Transaction not found');
-        }
+  async update(id: string, dto: UpdateTransactionDto) {
+    await this.findOne(id);
 
-        return transaction;
-    }
+    return this.prisma.transaction.update({
+      where: { id },
+      data: dto,
+    });
+  }
 
-    async update(id: string, dto: UpdateTransactionDto) {
-        await this.findOne(id);
+  async remove(id: string) {
+    await this.findOne(id);
 
-        return this.prisma.transaction.update({
-            where: { id },
-            data: dto,
-        });
-    }
-
-    async remove(id: string) {
-        await this.findOne(id);
-
-        return this.prisma.transaction.delete({
-            where: { id },
-        });
-    }
+    return this.prisma.transaction.delete({
+      where: { id },
+    });
+  }
 }
