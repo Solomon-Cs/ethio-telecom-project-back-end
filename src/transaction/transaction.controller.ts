@@ -27,8 +27,8 @@ export class TransactionController {
   constructor(private readonly transactionService: TransactionService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create transaction' })
   @ApiResponse({ status: 201, description: 'Transaction created' })
   create(@Body() dto: CreateTransactionDto) {
@@ -36,8 +36,8 @@ export class TransactionController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get all transactions with pagination and date filters',
   })
@@ -46,24 +46,24 @@ export class TransactionController {
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get transaction by ID' })
   findOne(@Param('id') id: string) {
     return this.transactionService.findOne(id);
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update transaction' })
   update(@Param('id') id: string, @Body() dto: UpdateTransactionDto) {
     return this.transactionService.update(id, dto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete transaction' })
   remove(@Param('id') id: string) {
     return this.transactionService.remove(id);

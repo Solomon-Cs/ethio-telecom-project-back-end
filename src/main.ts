@@ -19,12 +19,21 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Finance Tracker API ')
-    .setDescription('Personal Finance Tracker Backend Documentation Version 0.1')
+    .setDescription(
+      'Personal Finance Tracker Backend Documentation Version 0.1',
+    )
     .setVersion('0.1')
     .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
+
+  // CORS configuration to allow requests from the frontend
+  app.enableCors({
+    origin: 'http://localhost:9002', // Allow requests from this origin
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allowed HTTP methods
+    credentials: true, // Allow cookies and authentication headers
+  });
 
   // Sort tags alphabetically
   if (document.tags) {
