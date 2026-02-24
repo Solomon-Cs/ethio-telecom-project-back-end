@@ -53,6 +53,17 @@ export class TransactionController {
     return this.transactionService.findOne(id);
   }
 
+  @Get('user/:userId')
+  //   @UseGuards(JwtAuthGuard)
+  //   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get transactions by user ID' })
+  findByUserId(
+    @Param('userId') userId: string,
+    @Query() query: QueryTransactionDto,
+  ) {
+    return this.transactionService.findByUserId(userId, { ...query });
+  }
+
   @Put(':id')
   //   @UseGuards(JwtAuthGuard)
   //   @ApiBearerAuth()

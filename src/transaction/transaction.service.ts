@@ -52,6 +52,63 @@ export class TransactionService {
     };
   }
 
+  async findByUserId(userId: string, query: QueryTransactionDto) {
+    const { page = 1, limit = 10, startDate, endDate, type } = query;
+
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    // ✅ Validate and filter by user
+    const userExists = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!userExists) {
+      throw new NotFoundException('User not found');
+    }
+
+    where.userId = userId;
+
+    // ✅ Filter by transaction type
+    if (type) {
+      where.type = type;
+    }
+
+    // ✅ Date filter
+    if (startDate || endDate) {
+      where.date = {};
+
+      if (startDate) {
+        where.date.gte = new Date(startDate);
+      }
+
+      if (endDate) {
+        where.date.lte = new Date(endDate);
+      }
+    }
+
+    const [data, total] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.transaction.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
   async findOne(id: string) {
     const transaction = await this.prisma.transaction.findUnique({
       where: { id },

@@ -9,7 +9,7 @@ export class LoginDto {
 
   @IsString()
   @IsNotEmpty()
-  @MinLength(6)
+  @MinLength(4)
   @ApiProperty()
   password: string;
 }

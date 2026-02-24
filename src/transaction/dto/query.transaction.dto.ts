@@ -24,4 +24,12 @@ export class QueryTransactionDto {
   @IsOptional()
   @IsDateString()
   endDate?: string;
+
+  @ApiPropertyOptional({ example: 'category-id-123' })
+  @IsOptional()
+  categoryId?: string;
+
+  @ApiPropertyOptional({ example: 'type-id-123' })
+  @IsOptional()
+  type?: string;
 }
