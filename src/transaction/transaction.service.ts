@@ -57,18 +57,28 @@ export class TransactionService {
 
     const skip = (page - 1) * limit;
 
-    const where: any = {};
-
-    // ✅ Validate and filter by user
+    // ✅ Check if user exists
     const userExists = await this.prisma.user.findUnique({
       where: { id: userId },
+      select: { id: true },
     });
 
+    // ✅ If user does not exist → return empty response
     if (!userExists) {
-      throw new NotFoundException('User not found');
+      return {
+        data: [],
+        meta: {
+          total: 0,
+          page,
+          limit,
+          totalPages: 0,
+        },
+      };
     }
 
-    where.userId = userId;
+    const where: any = {
+      userId,
+    };
 
     // ✅ Filter by transaction type
     if (type) {

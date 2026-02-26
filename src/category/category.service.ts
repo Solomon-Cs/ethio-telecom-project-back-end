@@ -20,7 +20,9 @@ export class CategoryService {
     });
   }
 
-  async findByUserId(userId: string, page: number = 1, limit: number = 50) {
+  async findByUserId(userId: string, query: QueryCategoryDto) {
+    const { page = 1, limit = 10 } = query;
+
     const skip = (page - 1) * limit;
 
     const where = {

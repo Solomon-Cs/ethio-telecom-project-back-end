@@ -6,6 +6,7 @@ import {
   Param,
   Delete,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CategoryService } from './category.service';
@@ -14,6 +15,7 @@ import { UpdateCategoryDto } from './dto/update.category.dto';
 import { UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { QueryCategoryDto } from './dto/query.category';
 
 @ApiTags('categories')
 @Controller('categories')
@@ -57,9 +59,8 @@ export class CategoryController {
   @ApiOperation({ summary: 'Get categories by user ID' })
   findByUserId(
     @Param('userId') userId: string,
-    @Param('limit') limit: number = 50,
-    @Param('page') page: number = 1,
+    @Query() query: QueryCategoryDto,
   ) {
-    return this.categoryService.findByUserId(userId, page, limit);
+    return this.categoryService.findByUserId(userId, query);
   }
 }
