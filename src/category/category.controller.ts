@@ -55,7 +55,11 @@ export class CategoryController {
 
   @Get('user/:userId')
   @ApiOperation({ summary: 'Get categories by user ID' })
-  findByUserId(@Param('userId') userId: string) {
-    return this.categoryService.findByUserId(userId);
+  findByUserId(
+    @Param('userId') userId: string,
+    @Param('limit') limit: number = 50,
+    @Param('page') page: number = 1,
+  ) {
+    return this.categoryService.findByUserId(userId, page, limit);
   }
 }

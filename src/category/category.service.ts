@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCategoryDto } from './dto/create.category.dto';
+import { QueryCategoryDto } from './dto/query.category';
 import { UpdateCategoryDto } from './dto/update.category.dto';
 
 @Injectable()
@@ -19,15 +20,32 @@ export class CategoryService {
     });
   }
 
-  async findByUserId(userId: string) {
-    return this.prisma.category.findMany({
-      where: {
-        OR: [{ userId: userId }, { isDefault: true }],
+  async findByUserId(userId: string, page: number = 1, limit: number = 50) {
+    const skip = (page - 1) * limit;
+
+    const where = {
+      OR: [{ userId }, { isDefault: true }],
+    };
+
+    const [data, total] = await Promise.all([
+      this.prisma.category.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.category.count({ where }),
+    ]);
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    };
   }
 
   async findOne(id: string) {
