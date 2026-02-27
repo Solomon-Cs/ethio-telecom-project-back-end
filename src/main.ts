@@ -30,7 +30,11 @@ async function bootstrap() {
 
   // CORS configuration to allow requests from the frontend
   app.enableCors({
-    origin: 'http://localhost:9002', // Allow requests from this origin
+    origin: [
+      'http://localhost:9002',
+      'https://fin-tracker-umber-tau.vercel.app',
+      'https://personal-finance-tracker-iota-brown.vercel.app',
+    ], // Allow requests from this origin
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allowed HTTP methods
     credentials: true, // Allow cookies and authentication headers
   });
