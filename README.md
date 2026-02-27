@@ -1,7 +1,7 @@
 # Personal Finance Tracker – Backend  
 **Ethio Telecom Full Stack Development Project Assignment**
 
-Secure, type-safe REST API built with **NestJS**, **Prisma ORM**, and **PostgreSQL** to manage users, transactions (income/expenses), categories, budgets, and financial goals.
+Secure, type-safe REST API built with **NestJS**, **Prisma ORM**, and **PostgreSQL** to manage users, transactions (income/expenses), categories.
 
 <br>
 
