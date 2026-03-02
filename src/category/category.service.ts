@@ -21,13 +21,17 @@ export class CategoryService {
   }
 
   async findByUserId(userId: string, query: QueryCategoryDto) {
-    const { page = 1, limit = 10 } = query;
+    const { page = 1, limit = 10, type } = query;
 
     const skip = (page - 1) * limit;
 
     const where = {
       OR: [{ userId }, { isDefault: true }],
     };
+
+    if (type) {
+      where['type'] = type;
+    }
 
     const [data, total] = await Promise.all([
       this.prisma.category.findMany({

@@ -1,18 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { TransactionType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SummaryQueryDto } from './dto/summary-query.dto';
-import { TransactionType } from '@prisma/client';
 
 @Injectable()
 export class SummaryService {
   constructor(private prisma: PrismaService) {}
 
-  // ✅ 1️⃣ GET ALL USERS SUMMARY
+  // 1️⃣ GET ALL USERS SUMMARY
   async getAllSummary(query: SummaryQueryDto) {
     return this.buildSummary({}, query);
   }
 
-  // ✅ 2️⃣ GET SUMMARY BY USER ID
+  // 2️⃣ GET SUMMARY BY USER ID
   async getSummaryByUserId(userId: string, query: SummaryQueryDto) {
     const userExists = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -25,26 +25,22 @@ export class SummaryService {
     return this.buildSummary({ userId }, query);
   }
 
-  // 🔥 Shared Summary Logic (Reusable)
+  // 🔥 Shared Summary Logic
   private async buildSummary(baseWhere: any, query: SummaryQueryDto) {
     const { startDate, endDate } = query;
 
     const where: any = { ...baseWhere };
 
-    // Date filter
+    // 📅 Date filter
     if (startDate || endDate) {
       where.date = {};
-
-      if (startDate) {
-        where.date.gte = new Date(startDate);
-      }
-
-      if (endDate) {
-        where.date.lte = new Date(endDate);
-      }
+      if (startDate) where.date.gte = new Date(startDate);
+      if (endDate) where.date.lte = new Date(endDate);
     }
 
-    // Aggregate totals
+    // ================================
+    // 1️⃣ TOTAL INCOME & EXPENSE
+    // ================================
     const [incomeResult, expenseResult] = await Promise.all([
       this.prisma.transaction.aggregate({
         where: { ...where, type: TransactionType.INCOME },
@@ -56,32 +52,59 @@ export class SummaryService {
       }),
     ]);
 
-    const totalIncome = incomeResult._sum.amount ?? 0;
-    const totalExpense = expenseResult._sum.amount ?? 0;
-    const balance = totalIncome - totalExpense;
+    const totalIncome = Number((incomeResult._sum.amount ?? 0).toFixed(2));
 
-    // Group by category
+    const totalExpense = Number((expenseResult._sum.amount ?? 0).toFixed(2));
+
+    const balance = Number((totalIncome - totalExpense).toFixed(2));
+
+    // ==========================================
+    // 2️⃣ GROUP BY CATEGORY + TYPE (IMPORTANT)
+    // ==========================================
     const grouped = await this.prisma.transaction.groupBy({
-      by: ['category'],
+      by: ['category', 'type'],
       where,
-      _sum: { amount: true },
+      _sum: {
+        amount: true,
+      },
     });
-    console.log('🚀 ~ SummaryService ~ buildSummary ~ grouped:', grouped);
 
+    // Get category details
     const categories = await this.prisma.category.findMany({
       where: {
         name: { in: grouped.map((g) => g.category) },
       },
     });
-    console.log('🚀 ~ SummaryService ~ buildSummary ~ categories:', categories);
 
-    const groupedByCategory = grouped.map((group) => {
-      const category = categories.find((c) => c.name === group.category);
+    // ==========================================
+    // 3️⃣ MERGE INCOME & EXPENSE PER CATEGORY
+    // ==========================================
+    const groupedByCategory = categories.map((category) => {
+      const categoryTransactions = grouped.filter(
+        (g) => g.category === category.name,
+      );
+
+      let income = 0;
+      let expense = 0;
+
+      categoryTransactions.forEach((transaction) => {
+        const amount = Number(transaction._sum.amount ?? 0);
+
+        if (transaction.type === TransactionType.INCOME) {
+          income += amount;
+        }
+
+        if (transaction.type === TransactionType.EXPENSE) {
+          expense += amount;
+        }
+      });
 
       return {
-        categoryName: category?.name ?? category?.name ?? group.category,
-        categoryType: category?.type ?? category?.type ?? 'Unknown',
-        totalAmount: group._sum.amount ?? 0,
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryType: category.type,
+        totalIncomes: Number(income.toFixed(2)),
+        totalExpenses: Number(expense.toFixed(2)),
       };
     });
 
